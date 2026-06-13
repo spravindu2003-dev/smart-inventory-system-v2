@@ -25,3 +25,7 @@ prisma/migrations/
 
 # Editor
 .vscode/
+
+# Backend
+backend/prisma/migrations/
+backend/generated/
