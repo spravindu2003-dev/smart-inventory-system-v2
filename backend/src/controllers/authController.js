@@ -5,27 +5,84 @@ const env = require("../config/env");
 const { ValidationError, UnauthorizedError } = require("../utils/errors");
 const { createActivityLog } = require("../utils/logger");
 
+async function logLoginAttempt({ username, userId, ip, userAgent, success, reason }) {
+  try {
+    await prisma.activityLog.create({
+      data: {
+        userId: userId || null,
+        username: username || "unknown",
+        action: success ? "LOGIN_SUCCESS" : "LOGIN_FAILED",
+        entityType: "user",
+        entityId: userId || null,
+        description: success
+          ? `User ${username} logged in successfully`
+          : `Failed login attempt for "${username}" - ${reason}`,
+        metadata: {
+          ip: ip || null,
+          userAgent: userAgent || null,
+          success,
+          reason: reason || null,
+        },
+      },
+    });
+  } catch (err) {
+    console.error("[AUTH] Failed to log login attempt:", err.message);
+  }
+}
+
 async function login(req, res, next) {
   try {
     const { username, password } = req.body;
+    const ip = req.ip || req.connection?.remoteAddress || null;
+    const userAgent = req.headers["user-agent"] || null;
 
     if (!username || !password) {
+      await logLoginAttempt({
+        username,
+        ip,
+        userAgent,
+        success: false,
+        reason: "Missing credentials",
+      });
       throw new ValidationError("Username and password are required");
     }
 
     const user = await prisma.user.findUnique({ where: { username } });
 
     if (!user) {
+      await logLoginAttempt({
+        username,
+        ip,
+        userAgent,
+        success: false,
+        reason: "Unknown user",
+      });
       throw new UnauthorizedError("Invalid credentials");
     }
 
     if (!user.isActive) {
+      await logLoginAttempt({
+        username,
+        userId: user.id,
+        ip,
+        userAgent,
+        success: false,
+        reason: "Inactive account",
+      });
       throw new UnauthorizedError("Account is deactivated");
     }
 
     const valid = await bcrypt.compare(password, user.password);
 
     if (!valid) {
+      await logLoginAttempt({
+        username,
+        userId: user.id,
+        ip,
+        userAgent,
+        success: false,
+        reason: "Invalid password",
+      });
       throw new UnauthorizedError("Invalid credentials");
     }
 
@@ -35,13 +92,12 @@ async function login(req, res, next) {
       { expiresIn: env.jwtExpiresIn }
     );
 
-    await createActivityLog({
-      userId: user.id,
+    await logLoginAttempt({
       username: user.username,
-      action: "user.login",
-      entityType: "user",
-      entityId: user.id,
-      description: `User ${user.username} logged in`,
+      userId: user.id,
+      ip,
+      userAgent,
+      success: true,
     });
 
     res.json({
