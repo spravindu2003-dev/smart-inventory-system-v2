@@ -91,3 +91,27 @@
   font-weight: bold;
   font-size: 12px;
 }
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .products-page {
+    padding: 12px;
+  }
+
+  .products-form {
+    flex-direction: column;
+  }
+
+  .products-form input,
+  .products-form select,
+  .products-form button {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .products-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

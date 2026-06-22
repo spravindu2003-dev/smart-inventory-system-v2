@@ -37,3 +37,14 @@
   border-radius: 8px;
   color: #ff4d4f;
 }
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .dashboard-page {
+    padding: 12px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}

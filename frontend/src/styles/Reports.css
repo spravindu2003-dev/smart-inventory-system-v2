@@ -42,3 +42,14 @@
   border-radius: 10px;
   color: #fbbf24;
 }
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .reports-page {
+    padding: 12px;
+  }
+
+  .reports-grid {
+    grid-template-columns: 1fr;
+  }
+}

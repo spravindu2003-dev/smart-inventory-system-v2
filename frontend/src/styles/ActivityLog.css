@@ -59,3 +59,24 @@
   padding: 20px;
   color: #94a3b8;
 }
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .activity-page {
+    padding: 12px;
+  }
+
+  .activity-table-wrap {
+    overflow-x: auto;
+  }
+
+  .activity-table {
+    min-width: 500px;
+  }
+
+  .activity-filters {
+    overflow-x: auto;
+    white-space: nowrap;
+    padding-bottom: 4px;
+  }
+}

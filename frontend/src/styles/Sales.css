@@ -127,3 +127,26 @@
   border-radius: 6px;
   color: white;
 }
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .sales-container {
+    padding: 12px;
+  }
+
+  .sales-grid-modern {
+    grid-template-columns: 1fr;
+  }
+
+  .sales-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .sale-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
